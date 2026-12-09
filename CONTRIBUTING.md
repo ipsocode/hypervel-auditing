@@ -136,29 +136,48 @@ not required checks. It runs each engine below on PHP 8.4 and 8.5:
 The table mirrors the jobs in the `databases.yml` of `hypervel/components`, and
 should change with it.
 
-To run one engine locally, start the server on a Docker network, then run the
-script in the CI image on the same network. The job's environment wins over
-`phpunit.xml`'s `<env>` block, so `DB_*` selects the database:
+To run one engine locally, start the server on a Docker network, wait until it
+answers, then run the script in the CI image on the same network. The job's
+environment wins over `phpunit.xml`'s `<env>` block, so `DB_*` selects the
+database:
 
 ```sh
 docker network create databases
-docker run -d --name mysql --network databases \
+docker run -d --rm --name mysql --network databases \
     -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=testing mysql:8.4
+until docker exec mysql mysqladmin ping -h localhost --silent; do sleep 2; done
 docker run --rm -v "$PWD":/app -w /app --network databases \
     -e OTEL_SDK_DISABLED=true -e DB_HOST=mysql -e DB_PORT=3306 \
     -e DB_DATABASE=testing -e DB_USERNAME=root -e DB_PASSWORD=secret \
     ghcr.io/ipsocode/hypervel/ci-alpine:8.4-latest \
     bin/run-database-tests.sh mysql
+docker stop mysql
+docker network rm databases
 ```
 
-For MariaDB, start `mariadb:11` with `MARIADB_ROOT_PASSWORD` and
-`MARIADB_DATABASE` in place of the MySQL variables, and pass `mariadb`. For
-PostgreSQL, start `pgvector/pgvector:0.8.7-pg17` with `POSTGRES_PASSWORD` and
-`POSTGRES_DB=testing`, then pass `DB_PORT=5432`, `DB_USERNAME=postgres` and
-`pgsql`. For SQLite, no server is needed: run `touch /tmp/testing.sqlite` and
-pass `DB_DATABASE=/tmp/testing.sqlite` and `sqlite`. Each ParaTest worker uses
-its own copy of the database. Options after the connection name go to ParaTest,
-as in `bin/run-database-tests.sh pgsql --filter=AuditTest`.
+A server takes several seconds to accept connections, which is what the wait
+line is for. For MariaDB, start `mariadb:11` with `MARIADB_ROOT_PASSWORD` and
+`MARIADB_DATABASE` in place of the MySQL variables, wait with
+`docker exec mariadb healthcheck.sh --connect --innodb_initialized`, and pass
+`mariadb`. For PostgreSQL, start `pgvector/pgvector:0.8.7-pg17` with
+`POSTGRES_PASSWORD` and `POSTGRES_DB=testing`, wait with
+`docker exec postgres pg_isready -U postgres`, then pass `DB_PORT=5432`,
+`DB_USERNAME=postgres` and `pgsql`. Name each container after its engine and
+pass that name as `DB_HOST`.
+
+SQLite needs no server, but its file has to exist in the container that runs
+the tests, not on your machine:
+
+```sh
+docker run --rm -v "$PWD":/app -w /app \
+    -e OTEL_SDK_DISABLED=true -e DB_DATABASE=/tmp/testing.sqlite \
+    ghcr.io/ipsocode/hypervel/ci-alpine:8.4-latest \
+    sh -c 'touch /tmp/testing.sqlite && bin/run-database-tests.sh sqlite'
+```
+
+Each ParaTest worker uses its own copy of the database. Options after the
+connection name go to ParaTest, as in
+`bin/run-database-tests.sh pgsql --filter=AuditTest`.
 
 ## Coroutine safety
 
