@@ -13,12 +13,12 @@ class ProcessDispatchAudit implements ShouldQueue
 {
     public function viaConnection(): string
     {
-        return Config::get('auditing.queue.connection');
+        return Config::string('auditing.queue.connection');
     }
 
     public function viaQueue(): string
     {
-        return Config::get('auditing.queue.queue');
+        return Config::string('auditing.queue.queue');
     }
 
     /**
@@ -29,6 +29,7 @@ class ProcessDispatchAudit implements ShouldQueue
      */
     public function withDelay(DispatchAudit $event): ?int
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (cast below, so a numeric string is accepted)
         $delay = (int) Config::get('auditing.queue.delay');
 
         return $delay > 0 ? $delay : null;
@@ -36,6 +37,7 @@ class ProcessDispatchAudit implements ShouldQueue
 
     public function handle(DispatchAudit $event): void
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         if (! Config::get('auditing.enabled')) {
             return;
         }

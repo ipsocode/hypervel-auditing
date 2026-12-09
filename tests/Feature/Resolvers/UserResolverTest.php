@@ -7,7 +7,9 @@ namespace Ipsocode\Auditing\Tests\Feature\Resolvers;
 use Hypervel\Support\Facades\Auth;
 use Ipsocode\Auditing\Resolvers\UserResolver;
 use Ipsocode\Auditing\Tests\TestCase;
+use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 use Workbench\App\Models\User;
 
 class UserResolverTest extends TestCase
@@ -68,5 +70,22 @@ class UserResolverTest extends TestCase
         $this->expectException(CanceledException::class);
 
         UserResolver::resolve();
+    }
+
+    public function testAWrappedCancellationWhileCheckingAGuardIsNotSkipped(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException);
+        $guard = $this->app->get('config')->get('auth.defaults.guard');
+        $this->app->get('config')->set('auditing.user.guards', [$guard, 'not-a-configured-guard']);
+        Auth::shouldReceive('guard')->once()->with($guard)->andThrow($failure);
+        $thrown = null;
+
+        try {
+            UserResolver::resolve();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
     }
 }

@@ -12,6 +12,7 @@ class RecordCustomAudit
 {
     public function handle(AuditCustom $event): void
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         if (! Config::get('auditing.enabled')) {
             return;
         }

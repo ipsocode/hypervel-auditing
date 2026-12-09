@@ -6,23 +6,25 @@ namespace Ipsocode\Auditing\Resolvers;
 
 use Exception;
 use Hypervel\Contracts\Auth\Authenticatable;
+use Hypervel\Coroutine\Coroutine;
 use Hypervel\Support\Facades\Auth;
 use Hypervel\Support\Facades\Config;
 use Ipsocode\Auditing\Contracts\UserResolver as Resolver;
-use Swoole\Coroutine\CanceledException;
 
 class UserResolver implements Resolver
 {
     public static function resolve(): ?Authenticatable
     {
-        $guards = Config::get('auditing.user.guards');
+        $guards = Config::array('auditing.user.guards');
 
         foreach ($guards as $guard) {
             try {
                 $authenticated = Auth::guard($guard)->check();
-            } catch (CanceledException $exception) {
-                throw $exception;
             } catch (Exception $exception) {
+                if (Coroutine::causedByCancellation($exception)) {
+                    throw $exception;
+                }
+
                 continue;
             }
 

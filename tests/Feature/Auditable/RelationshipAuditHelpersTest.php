@@ -12,6 +12,7 @@ use Ipsocode\Auditing\Tests\Fixtures\CreatesRelationshipFixtures;
 use Ipsocode\Auditing\Tests\TestCase;
 use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 use Workbench\App\Models\Category;
 
 /**
@@ -160,6 +161,27 @@ class RelationshipAuditHelpersTest extends TestCase
             ['*'],
             fn () => throw new CanceledException
         );
+    }
+
+    public function testAWrappedCancellationInTheClosureIsNotWrappedInAnAuditingException(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException);
+        $thrown = null;
+
+        try {
+            $this->article->auditAttach(
+                'categories',
+                $this->categories['php']->getKey(),
+                [],
+                true,
+                ['*'],
+                fn () => throw $failure
+            );
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
     }
 
     public function testAThrowingClosureKeepsTheOriginalException(): void

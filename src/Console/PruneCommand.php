@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Ipsocode\Auditing\Console;
 
+use Carbon\CarbonInterface;
 use Hypervel\Console\Command;
 use Hypervel\Database\Eloquent\Builder;
 use Hypervel\Database\Eloquent\Relations\Relation;
-use Hypervel\Support\Carbon;
+use Hypervel\Support\CarbonImmutable;
 use Hypervel\Support\Facades\Config;
 use Ipsocode\Auditing\Contracts\Audit;
 use Ipsocode\Auditing\Support\AuditColumns;
@@ -29,6 +30,7 @@ class PruneCommand extends Command
 
     public function handle(): int
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (the option is a string and the setting may be one too; both are validated below)
         $days = $this->option('days') ?? Config::get('auditing.delete_records_older_than_days');
 
         // Without this, `--days=nonsense` casts to 0 and quietly deletes the
@@ -39,7 +41,7 @@ class PruneCommand extends Command
             return self::FAILURE;
         }
 
-        $cutoff = Carbon::now()->subDays((int) $days);
+        $cutoff = CarbonImmutable::now()->subDays((int) $days);
         $query = $this->query($cutoff);
 
         if ($this->option('dry-run')) {
@@ -68,7 +70,7 @@ class PruneCommand extends Command
      *
      * @return Builder<*>
      */
-    private function query(Carbon $cutoff): Builder
+    private function query(CarbonInterface $cutoff): Builder
     {
         $audit = $this->audit();
 
@@ -78,6 +80,7 @@ class PruneCommand extends Command
             // Accepts either spelling: a morph alias passes through unchanged,
             // and a class name is translated to whatever the morph map calls it
             // — which is what `auditable_type` actually holds.
+            // @phpstan-ignore argument.type (a morph alias is accepted too, and passes through unchanged)
             $query->where('auditable_type', Relation::getMorphAlias($model));
         }
 
@@ -114,7 +117,7 @@ class PruneCommand extends Command
     private function audit(): Audit
     {
         /** @var class-string<Audit> $class */
-        $class = Config::get('auditing.implementation');
+        $class = Config::string('auditing.implementation');
 
         return new $class;
     }

@@ -85,7 +85,7 @@ class InstallCommand extends Command
     {
         // The tables live on `auditing.connection`, not necessarily the default:
         // checking the wrong one reports collisions that are not there.
-        $schema = Schema::connection(Config::get('auditing.connection'));
+        $schema = Schema::connection(Config::nullableString('auditing.connection', null));
 
         return array_values(array_filter(
             $tables,

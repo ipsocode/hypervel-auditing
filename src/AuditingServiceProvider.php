@@ -47,14 +47,20 @@ class AuditingServiceProvider extends ServiceProvider
             // The closure runs only when `about` does, so it reads config then.
             AboutCommand::add('Auditing', static fn (): array => [
                 'Version' => InstalledVersions::getPrettyVersion('ipsocode/hypervel-auditing') ?? 'unknown',
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured)
                 'Enabled' => AboutCommand::format((bool) Config::get('auditing.enabled'), console: static fn (bool $on): string => $on ? '<fg=green;options=bold>ENABLED</>' : '<fg=yellow;options=bold>DISABLED</>'),
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured)
                 'Console' => AboutCommand::format((bool) Config::get('auditing.console'), console: static fn (bool $on): string => $on ? '<fg=green;options=bold>ENABLED</>' : '<fg=yellow;options=bold>DISABLED</>'),
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured)
                 'Driver' => Config::get('auditing.driver'),
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured), hypervel.untypedConfigRead (`about` shows whatever is configured), hypervel.untypedConfigRead (`about` shows whatever is configured)
                 'Queue' => AboutCommand::format((bool) Config::get('auditing.queue.enable'), console: static fn (bool $on): string => $on ? 'ENABLED (' . Config::get('auditing.queue.connection') . ')' : '<fg=yellow;options=bold>DISABLED</>', json: static fn (bool $on): string => $on ? 'enabled (' . Config::get('auditing.queue.connection') . ')' : 'disabled'),
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured)
                 'Pruning' => (int) Config::get('auditing.delete_records_older_than_days') . ' days',
             ]);
         }
 
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         if (Config::get('auditing.run_migrations')) {
             $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
         }

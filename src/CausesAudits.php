@@ -18,10 +18,10 @@ trait CausesAudits
      */
     public function causedAudits(): MorphMany
     {
-        $morphPrefix = Config::get('auditing.user.morph_prefix');
+        $morphPrefix = Config::string('auditing.user.morph_prefix');
 
         /** @var class-string<AuditModel> $implementation */
-        $implementation = Config::get('auditing.implementation');
+        $implementation = Config::string('auditing.implementation');
 
         return $this->morphMany(
             $implementation,
