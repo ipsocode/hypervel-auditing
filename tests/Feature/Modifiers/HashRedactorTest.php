@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ipsocode\Auditing\Tests\Feature\Modifiers;
 
-use Hypervel\Contracts\Foundation\Application;
 use Ipsocode\Auditing\Exceptions\AuditingException;
 use Ipsocode\Auditing\Redactors\HashRedactor;
 use Ipsocode\Auditing\Tests\TestCase;
@@ -14,11 +13,15 @@ class HashRedactorTest extends TestCase
 {
     private const KEY = 'plain-test-key';
 
-    protected function defineEnvironment(Application $app): void
+    /**
+     * Set after boot: the key is not one the encrypter accepts, and providers resolve the
+     * encrypter while booting. HashRedactor reads app.key on every call.
+     */
+    protected function setUp(): void
     {
-        parent::defineEnvironment($app);
+        parent::setUp();
 
-        $app->get('config')->set('app.key', self::KEY);
+        $this->app->get('config')->set('app.key', self::KEY);
     }
 
     public function testItIsAnHmacSha256OfTheValue(): void
