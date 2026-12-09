@@ -62,11 +62,13 @@
     </extensions>
 
     <php>
-        <!-- Mirrors testbench.yaml's `env` block. Testbench applies that block to
-             its own CLI (`composer test`) but explicitly not to PHPUnit test
-             methods, so without these a `vendor/bin/phpunit` run would boot a
-             differently-configured application than `composer test` does.
-             Keep the two lists in step. -->
+        <!-- Mirrors testbench.yaml's `env` block for a plain `vendor/bin/phpunit`
+             run, which does not receive that block, so it would otherwise boot a
+             differently-configured application than `composer test` does. Keep
+             the two lists in step, except for two deliberate differences:
+             DB_CONNECTION and DB_DATABASE are only here, so that
+             bin/run-database-tests.sh can override them, and OTEL_SDK_DISABLED
+             is only in testbench.yaml, because PHPUnit turns `true` into `1`. -->
         <env name="APP_NAME" value="Hypervel Auditing Workbench"/>
         <env name="APP_ENV" value="testing"/>
         <env name="DB_CONNECTION" value="sqlite"/>
