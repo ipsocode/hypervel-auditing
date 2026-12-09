@@ -20,7 +20,7 @@ trait CausesAudits
     public function causedAudits(): MorphMany
     {
         /** @var class-string<AuditModel> $implementation */
-        $implementation = Config::get('auditing.implementation');
+        $implementation = Config::string('auditing.implementation');
 
         return $this->morphMany(
             $implementation,

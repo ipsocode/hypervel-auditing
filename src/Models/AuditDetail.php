@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ipsocode\Auditing\Models;
 
+use Hypervel\Database\Eloquent\Attributes\DateFormat;
 use Hypervel\Database\Eloquent\Model;
 use Hypervel\Database\Eloquent\Relations\BelongsTo;
 use Hypervel\Support\Facades\Config;
@@ -17,6 +18,8 @@ use Ipsocode\Auditing\Support\AuditTables;
  * @property null|string $old_value
  * @property null|string $new_value
  */
+// The column holds milliseconds; the grammar default would write whole seconds.
+#[DateFormat('Y-m-d H:i:s.v')]
 class AuditDetail extends Model
 {
     /**
@@ -24,11 +27,7 @@ class AuditDetail extends Model
      */
     public const ?string UPDATED_AT = null;
 
-    /**
-     * The column holds milliseconds; the grammar default would write whole seconds.
-     */
-    protected ?string $dateFormat = 'Y-m-d H:i:s.v';
-
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass's $fillable replaces this list, where an attribute would be merged into it)
     protected array $fillable = [
         'audit_id',
         'field',
@@ -38,7 +37,7 @@ class AuditDetail extends Model
 
     public function getConnectionName(): ?string
     {
-        return Config::get('auditing.connection');
+        return Config::nullableString('auditing.connection', null);
     }
 
     public function getTable(): string
@@ -52,7 +51,7 @@ class AuditDetail extends Model
     public function audit(): BelongsTo
     {
         /** @var class-string<AuditContract&Model> $class */
-        $class = Config::get('auditing.implementation');
+        $class = Config::string('auditing.implementation');
 
         return $this->belongsTo($class, 'audit_id');
     }

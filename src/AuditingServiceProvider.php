@@ -53,7 +53,7 @@ class AuditingServiceProvider extends ServiceProvider
                 'Enabled' => AboutCommand::format(Config::boolean('auditing.enabled'), console: $onOff),
                 'Console' => AboutCommand::format(Config::boolean('auditing.console'), console: $onOff),
                 'Driver' => Config::string('auditing.driver'),
-                'Queue' => AboutCommand::format(Config::boolean('auditing.queue.enable'), console: static fn (bool $on): string => $on ? 'ENABLED (' . Config::get('auditing.queue.connection') . ')' : '<fg=yellow;options=bold>DISABLED</>', json: static fn (bool $on): string => $on ? 'enabled (' . Config::get('auditing.queue.connection') . ')' : 'disabled'),
+                'Queue' => AboutCommand::format(Config::boolean('auditing.queue.enable'), console: static fn (bool $on): string => $on ? 'ENABLED (' . Config::string('auditing.queue.connection') . ')' : '<fg=yellow;options=bold>DISABLED</>', json: static fn (bool $on): string => $on ? 'enabled (' . Config::string('auditing.queue.connection') . ')' : 'disabled'),
                 'Pruning' => Config::integer('auditing.delete_records_older_than_days') . ' days',
             ]);
         }

@@ -13,7 +13,7 @@ class UserResolver implements Resolver
 {
     public static function resolve(): ?Authenticatable
     {
-        $guards = Config::get('auditing.user.guards');
+        $guards = Config::array('auditing.user.guards');
 
         foreach ($guards as $guard) {
             // The shipped guards include one an application may not define.

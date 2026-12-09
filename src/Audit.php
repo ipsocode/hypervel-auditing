@@ -10,7 +10,7 @@ use Hypervel\Database\Eloquent\Attributes\Scope;
 use Hypervel\Database\Eloquent\Builder;
 use Hypervel\Database\Eloquent\Model;
 use Hypervel\Database\Eloquent\Relations\MorphTo;
-use Hypervel\Support\Carbon;
+use Hypervel\Support\CarbonImmutable;
 use Hypervel\Support\Facades\Config;
 use Hypervel\Support\Facades\Date;
 use Hypervel\Support\Str;
@@ -103,7 +103,7 @@ trait Audit
 
     public function getConnectionName(): ?string
     {
-        return Config::get('auditing.connection');
+        return Config::nullableString('auditing.connection', null);
     }
 
     public function getTable(): string
@@ -125,7 +125,7 @@ trait Audit
         ];
 
         $resolverData = [];
-        foreach (array_keys(Config::get('auditing.resolvers')) as $name) {
+        foreach (array_keys(Config::array('auditing.resolvers')) as $name) {
             $resolverData['audit_' . $name] = $this->{$name};
         }
         $this->data = array_merge($this->data, $resolverData);
@@ -231,16 +231,16 @@ trait Audit
             // Never null: the format parses every string the pattern admits, and an
             // out-of-range month or day rolls over rather than failing. The `!`
             // resets the time to midnight.
-            /** @var Carbon $date */
-            $date = Carbon::createFromFormat('!Y-m-d', $value, Date::now('UTC')->getTimezone());
+            /** @var CarbonImmutable $date */
+            $date = CarbonImmutable::createFromFormat('!Y-m-d', $value, Date::now('UTC')->getTimezone());
 
             return Date::instance($date);
         }
 
         if (preg_match('/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/', $value)) {
             // Never null, for the same reason: the pattern admits only what the format parses.
-            /** @var Carbon $date */
-            $date = Carbon::createFromFormat('Y-m-d H:i:s', $value, Date::now('UTC')->getTimezone());
+            /** @var CarbonImmutable $date */
+            $date = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $value, Date::now('UTC')->getTimezone());
 
             return Date::instance($date);
         }

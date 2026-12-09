@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ipsocode\Auditing\Concerns;
 
 use Closure;
+use Hypervel\Coroutine\Coroutine;
 use Hypervel\Database\Eloquent\Collection as EloquentCollection;
 use Hypervel\Database\Eloquent\Model;
 use Hypervel\Database\Eloquent\Relations\BelongsToMany;
@@ -16,7 +17,6 @@ use Ipsocode\Auditing\Contracts\Auditable as ContractsAuditable;
 use Ipsocode\Auditing\Events\AuditCustom;
 use Ipsocode\Auditing\Exceptions\AuditingException;
 use Ipsocode\Auditing\Support\AuditState;
-use Swoole\Coroutine\CanceledException;
 use Throwable;
 
 /**
@@ -274,9 +274,11 @@ trait AuditsRelationships
     {
         try {
             $closure($relation);
-        } catch (CanceledException $exception) {
-            throw $exception;
         } catch (Throwable $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             throw new AuditingException(
                 "Invalid Closure for {$relation->getRelationName()} Relationship: {$exception->getMessage()}",
                 previous: $exception

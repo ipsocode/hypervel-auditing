@@ -79,6 +79,7 @@ class PruneCommand extends Command
             // Accepts either spelling: a morph alias passes through unchanged,
             // and a class name is translated to whatever the morph map calls it
             // — which is what `auditable_type` actually holds.
+            // @phpstan-ignore argument.type (a morph alias is accepted too, and passes through unchanged)
             $query->where('auditable_type', Relation::getMorphAlias($model));
         }
 
@@ -115,7 +116,7 @@ class PruneCommand extends Command
     private function audit(): Audit
     {
         /** @var class-string<Audit> $class */
-        $class = Config::get('auditing.implementation');
+        $class = Config::string('auditing.implementation');
 
         return new $class;
     }

@@ -6,6 +6,8 @@ namespace Ipsocode\Auditing\Models;
 
 use Carbon\CarbonInterface;
 use DateTimeInterface;
+use Hypervel\Database\Eloquent\Attributes\DateFormat;
+use Hypervel\Database\Eloquent\Attributes\Unguarded;
 use Hypervel\Database\Eloquent\Collection;
 use Hypervel\Database\Eloquent\Model;
 use Hypervel\Database\Eloquent\Relations\HasMany;
@@ -30,16 +32,12 @@ use Ipsocode\Auditing\Contracts\Auditable as AuditableContract;
  * @property null|(AuditableContract&Model) $auditable
  * @property-read Collection<int, AuditDetail> $details
  */
+// The columns hold milliseconds; the grammar default would write whole seconds.
+#[DateFormat('Y-m-d H:i:s.v')]
+#[Unguarded]
 class Audit extends Model implements AuditContract
 {
     use AuditTrait;
-
-    protected array $guarded = [];
-
-    /**
-     * The columns hold milliseconds; the grammar default would write whole seconds.
-     */
-    protected ?string $dateFormat = 'Y-m-d H:i:s.v';
 
     public const bool DEFAULT_AUDITING_GLOBALLY_DISABLED = false;
 

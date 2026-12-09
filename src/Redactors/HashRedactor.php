@@ -20,6 +20,7 @@ class HashRedactor implements AttributeRedactor
      */
     public static function redact(mixed $value): string
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (cast, and an empty key gets its own exception below)
         $key = (string) Config::get('app.key');
 
         if (str_starts_with($key, 'base64:')) {
