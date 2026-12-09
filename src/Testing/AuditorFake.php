@@ -83,8 +83,9 @@ class AuditorFake implements Auditor, Fake
 
         $data = $model->toAudit();
 
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         $allowEmpty = Config::get('auditing.empty_values');
-        $explicitAllowEmpty = in_array($model->getAuditEvent(), Config::get('auditing.allowed_empty_values'));
+        $explicitAllowEmpty = in_array($model->getAuditEvent(), Config::array('auditing.allowed_empty_values'));
 
         if (! $allowEmpty && ! $explicitAllowEmpty && empty($data['new_values']) && empty($data['old_values'])) {
             return null;
@@ -98,7 +99,7 @@ class AuditorFake implements Auditor, Fake
         unset($data['old_values'], $data['new_values']);
 
         /** @var class-string<Audit&Model> $auditClass */
-        $auditClass = Config::get('auditing.implementation');
+        $auditClass = Config::string('auditing.implementation');
 
         $audit = new $auditClass($data);
         $related = $audit->details()->getRelated();

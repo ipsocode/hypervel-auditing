@@ -13,11 +13,13 @@ class AuditTables
 {
     public static function audits(): string
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (cast to a table name)
         return (string) Config::get('auditing.tables.audits');
     }
 
     public static function auditDetails(): string
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (cast to a table name)
         return (string) Config::get('auditing.tables.audit_details');
     }
 }

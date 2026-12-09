@@ -108,6 +108,7 @@ trait Auditable
         }
 
         // `auditing.console` is not read here: the observer checks it on every event.
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         return (bool) Config::get('auditing.enabled');
     }
 
@@ -117,7 +118,7 @@ trait Auditable
     public function audits(): MorphMany
     {
         /** @var class-string<AuditModel> $implementation */
-        $implementation = Config::get('auditing.implementation');
+        $implementation = Config::string('auditing.implementation');
 
         // @phpstan-ignore return.type (the contract declares the declaring model as Model, while morphMany() infers $this; the relation is the same)
         return $this->morphMany(
@@ -177,6 +178,7 @@ trait Auditable
             // Arrays pass only with `allowed_array_values`; objects only when
             // they stringify or are enums.
             if (
+                // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
                 (is_array($value) && ! Config::get('auditing.allowed_array_values'))
                 || (is_object($value)
                     && ! method_exists($value, '__toString')
@@ -189,7 +191,7 @@ trait Auditable
 
     public function getAuditExclude(): array
     {
-        return $this->auditExclude ?? Config::get('auditing.exclude');
+        return $this->auditExclude ?? Config::array('auditing.exclude');
     }
 
     public function getAuditInclude(): array
@@ -364,7 +366,7 @@ trait Auditable
             }
         }
 
-        $morphPrefix = Config::get('auditing.user.morph_prefix');
+        $morphPrefix = Config::string('auditing.user.morph_prefix');
 
         $tags = implode(',', $this->generateTags());
 
@@ -404,6 +406,7 @@ trait Auditable
             return AuditCauser::current();
         }
 
+        // @phpstan-ignore hypervel.untypedConfigRead (anything but a UserResolver class gets its own exception below)
         $userResolver = Config::get('auditing.user.resolver');
 
         if (is_subclass_of($userResolver, \Ipsocode\Auditing\Contracts\UserResolver::class)) {
@@ -419,7 +422,7 @@ trait Auditable
     protected function runResolvers(): array
     {
         $resolved = [];
-        $resolvers = Config::get('auditing.resolvers');
+        $resolvers = Config::array('auditing.resolvers');
 
         foreach ($resolvers as $name => $implementation) {
             if (empty($implementation)) {
@@ -522,7 +525,7 @@ trait Auditable
 
     public function getAuditEvents(): array
     {
-        return $this->auditEvents ?? Config::get('auditing.events');
+        return $this->auditEvents ?? Config::array('auditing.events');
     }
 
     /**
@@ -611,29 +614,34 @@ trait Auditable
     public static function isAuditingEnabled(): bool
     {
         if (App::runningInConsole()) {
+            // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts), hypervel.untypedConfigRead (any truthy value counts)
             return (bool) Config::get('auditing.enabled') && (bool) Config::get('auditing.console');
         }
 
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         return (bool) Config::get('auditing.enabled');
     }
 
     public function getAuditStrict(): bool
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         return $this->auditStrict ?? (bool) Config::get('auditing.strict');
     }
 
     public function getAuditTimestamps(): bool
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
         return $this->auditTimestamps ?? (bool) Config::get('auditing.timestamps');
     }
 
     public function getAuditDriver(): string
     {
-        return $this->auditDriver ?? Config::get('auditing.driver');
+        return $this->auditDriver ?? Config::string('auditing.driver');
     }
 
     public function getAuditThreshold(): int
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (cast, so a numeric string is accepted)
         return $this->auditThreshold ?? (int) Config::get('auditing.threshold');
     }
 
