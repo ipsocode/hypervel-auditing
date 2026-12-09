@@ -1,61 +1,97 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Builder\<\*\>\:\:orderBy\(\) expects Closure\|Hypervel\\Contracts\\Database\\Query\\Expression\|Hypervel\\Database\\Eloquent\\Builder\<\*\>\|Hypervel\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\|Hypervel\\Database\\Query\\Builder\|string, string\|null given\.$#'
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 2
+			path: src/AuditingServiceProvider.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 1
+			path: src/Console/InstallCommand.php
+
+		-
+			message: '#^Parameter \#1 \$className of static method Hypervel\\Database\\Eloquent\\Relations\\Relation\<Hypervel\\Database\\Eloquent\\Model,Hypervel\\Database\\Eloquent\\Model,mixed\>\:\:getMorphAlias\(\) expects class\-string\<Hypervel\\Database\\Eloquent\\Model\>, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Console/PruneCommand.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Builder\<\*\>\:\:pluck\(\) expects Hypervel\\Contracts\\Database\\Query\\Expression\|string, string\|null given\.$#'
-			identifier: argument.type
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
 			count: 1
 			path: src/Console/PruneCommand.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Builder\<Ipsocode\\Auditing\\Models\\Audit\>\:\:where\(\) expects array\|\(Closure\(Hypervel\\Database\\Eloquent\\Builder\<Ipsocode\\Auditing\\Models\\Audit\>\)\: mixed\)\|Hypervel\\Contracts\\Database\\Query\\Expression\|Hypervel\\Database\\Eloquent\\Builder\|Hypervel\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\|Hypervel\\Database\\Query\\Builder\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Console/PruneCommand.php
+			message: '#^Hypervel\\Support\\Carbon\:\:createFromFormat\(\) creates a mutable date\.$#'
+			identifier: hypervel.mutableDate
+			count: 2
+			path: src/Models/Audit.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Builder\<Ipsocode\\Auditing\\Models\\Audit\>\:\:whereIn\(\) expects Hypervel\\Contracts\\Database\\Query\\Expression\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Console/PruneCommand.php
-
-		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Builder\<Ipsocode\\Auditing\\Models\\Audit\>\:\:orderByDesc\(\) expects Closure\|Hypervel\\Contracts\\Database\\Query\\Expression\|Hypervel\\Database\\Eloquent\\Builder\<\*\>\|Hypervel\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\|Hypervel\\Database\\Query\\Builder\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Drivers/AuditDetails.php
-
-		-
-			message: '#^Cannot call method instance\(\) on Hypervel\\Contracts\\Container\\Container\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Facades/Auditor.php
-
-		-
-			message: '#^Cannot call method startOfDay\(\) on Hypervel\\Support\\Carbon\|null\.$#'
-			identifier: method.nonObject
+			message: '#^Model property Ipsocode\\Auditing\\Models\\Audit\:\:\$dateFormat should be replaced by attribute \#\[DateFormat\(''Y\-m\-d H\:i\:s\.v''\)\]\.$#'
+			identifier: hypervel.legacyModelProperty
 			count: 1
 			path: src/Models/Audit.php
 
 		-
-			message: '#^Parameter \#1 \$date of static method Hypervel\\Support\\Facades\\Date\:\:instance\(\) expects DateTimeInterface, Hypervel\\Support\\Carbon\|null given\.$#'
-			identifier: argument.type
+			message: '#^Model property Ipsocode\\Auditing\\Models\\Audit\:\:\$guarded should be replaced by attribute \#\[Unguarded\]\.$#'
+			identifier: hypervel.legacyModelProperty
 			count: 1
 			path: src/Models/Audit.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Hypervel\\Database\\Eloquent\\Relations\\MorphMany\<Ipsocode\\Auditing\\Models\\Audit,Hypervel\\Database\\Eloquent\\Model\>\:\:orderBy\(\) expects Closure\|Hypervel\\Contracts\\Database\\Query\\Expression\|Hypervel\\Database\\Eloquent\\Builder\<\*\>\|Hypervel\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\|Hypervel\\Database\\Query\\Builder\|string, string\|null given\.$#'
-			identifier: argument.type
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 2
+			path: src/Models/Audit.php
+
+		-
+			message: '#^Model property Ipsocode\\Auditing\\Models\\AuditDetail\:\:\$dateFormat should be replaced by attribute \#\[DateFormat\(''Y\-m\-d H\:i\:s\.v''\)\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Models/AuditDetail.php
+
+		-
+			message: '#^Model property Ipsocode\\Auditing\\Models\\AuditDetail\:\:\$fillable should be replaced by attribute \#\[Fillable\(\[''audit_id'', ''field'', ''old_value'', ''new_value''\]\)\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Models/AuditDetail.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 2
+			path: src/Models/AuditDetail.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 1
+			path: src/Redactors/HashRedactor.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 1
+			path: src/Resolvers/UserResolver.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 1
+			path: src/Testing/AuditorFake.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 279 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
 			count: 1
 			path: tests/PHPStan/Fixtures/AuditableModel.php
 
 		-
-			message: '#^Parameter \#2 \$method of function method_exists expects string, string\|null given\.$#'
-			identifier: argument.type
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
 			count: 1
-			path: tests/PHPStan/Fixtures/AuditableModel.php
+			path: tests/PHPStan/Fixtures/CausesAuditsUser.php

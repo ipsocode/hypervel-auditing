@@ -36,7 +36,7 @@ Hypervel 0.4 is released.
 | Pin | Since | Why | It goes when |
 |---|---|---|---|
 | `"phpunit/phpunit": "~13.4.3"` | 2026-10-20 (`13.3.*` earlier that day, `>=13.0.3 <13.4` from 2026-10-02) | The constraint `hypervel/components` keeps in its own `require-dev`, with ParaTest `^7.27.2`, its floor for PHPUnit 13.4. Components' parallel runner builds PHPUnit's internal `PhpHandler`, whose constructor changed in 13.4.0, so an untested minor release can break `--parallel`, and with it `composer test:coverage`, before any test runs; Testbench conflicts with 13.5. | `hypervel/components` lifts its own constraint, once Testbench is verified on PHPUnit 13.5: move this one to match. Composer never reads a dependency's `require-dev`, and Dependabot is told to leave PHPUnit alone, so this is done by hand. |
-| `"config": {"platform": {"ext-swoole": "6.3.0RC1"}}` | 2026-10-19 | `hypervel/components` `0.4.x-dev` requires `ext-swoole` `^6.3.0RC1`, and the CI image runs 6.3.0RC1. The pin makes every install resolve for that Swoole, whatever the machine running Composer has; a pin below what components requires fails resolution. 6.3.0RC1 can deadlock a test worker: its async thread pool's `shutdown()` clears its running flag without the mutex its threads check it under, so a thread can go to sleep after the wake-up and the join at the end of a test's event loop waits forever (#1; `src/os/async_thread.cc`, fixed on Swoole's `master` after the RC). Under load it hits about one run in four here, and no per-test limit reaches it. | Swoole 6.3.0 is released and the CI image carries it: move the pin to it. Dependabot never reads `config.platform`, so this one is moved by hand. |
+| `"config": {"platform": {"ext-swoole": "6.3.0"}}` | 2026-12-09 (`6.3.0RC1` from 2026-10-19) | `hypervel/components` `0.4.x-dev` requires `ext-swoole` `^6.3.0-stable` and runs its own tests on Swoole 6.3.0, its floor; the CI image runs 6.3.1, which satisfies it. The pin makes every install resolve for that floor, whatever the machine running Composer has; a pin below what components requires fails resolution, as `6.3.0RC1` did once components required a stable release. 6.3.0RC1 could deadlock a test worker: its async thread pool's `shutdown()` cleared its running flag without the mutex its threads check it under, so the join at the end of a test's event loop could wait forever (#1; `src/os/async_thread.cc`); 6.3.0 clears it under that mutex. | `hypervel/components` raises its `ext-swoole` floor: move the pin to match. Dependabot never reads `config.platform`, so this one is moved by hand. |
 | `"hypervel/components": "0.4.x-dev"`, with `"minimum-stability": "dev"` and `"prefer-stable": true` | the first release | Hypervel 0.4 exists only as the `0.4.x-dev` branch. | Hypervel 0.4 is released: require `^0.4` and drop both stability keys (#26). |
 
 ## Checks
@@ -45,7 +45,7 @@ Hypervel 0.4 is released.
 |---|---|
 | `composer conventions` | The conventions check (below), in plain PHP: no install needed |
 | `composer lint` | php-cs-fixer in dry-run mode; `composer lint:fix` applies the fixes |
-| `composer analyse` | PHPStan over `src/`, at the level `phpstan.neon` sets |
+| `composer analyse` | PHPStan over `src/` and `tests/PHPStan/Fixtures`, at the level `phpstan.neon` sets |
 | `composer test` | The suite through the Testbench CLI |
 | `composer test:parallel` | The suite through ParaTest |
 | `composer test:coverage` | The suite under PCOV, failing below 100% line coverage |
@@ -56,9 +56,10 @@ aborted after 60 seconds and reported as risky, which fails the run
 
 php-cs-fixer and PHPStan are configured like `hypervel/components`:
 `.php-cs-fixer.dist.php` loads its rules, verbatim, from
-`.github/php-cs-fixer-rules.php`, and `phpstan.neon` carries its level, analysis
-settings and framework extensions. Keep them in step with `hypervel/components`,
-so a finding here is a finding there. An inline PHPStan ignore names its error
+`.github/php-cs-fixer-rules.php`, and `phpstan.neon` carries its analysis
+settings and framework extensions, at a stricter level than components runs on
+its own source (level 8). Keep them in step with `hypervel/components`, so a
+finding there is a finding here. An inline PHPStan ignore names its error
 and says why: `@phpstan-ignore <identifier> (<reason>)`.
 
 The conventions check, `.github/scripts/conventions.php`, fails CI on what
@@ -115,6 +116,68 @@ needs, and the maintainer makes it in the shared copy, which the next import
 brings to every package. One part of `.github/` is this
 package's own: `conventions.php`, the check's settings. `.gitignore` leaves
 Claude Code's local state in `.claude/` out.
+
+## Testing on each database
+
+The coverage gate runs the suite on in-memory SQLite. Every feature test writes
+audits, and some of the package's SQL depends on the engine, so a second
+workflow, `.github/workflows/databases.yml`, runs `tests/Feature` against real
+database servers on every pull request into `main` and every push to `main`,
+through `bin/run-database-tests.sh`, in addition to `tests.yml`. Its jobs are
+not required checks. It runs each engine below on PHP 8.4 and 8.5:
+
+| Engine | Versions | Image |
+|---|---|---|
+| MySQL | 5.7, 8.4, 9.7 | `mysql:<version>` |
+| MariaDB | 10, 11, 12.3 | `mariadb:<version>` |
+| PostgreSQL | 17, 18 | `pgvector/pgvector:0.8.7-pg<version>` |
+| SQLite | a file, `/tmp/testing.sqlite` | none |
+
+The table mirrors the jobs in the `databases.yml` of `hypervel/components`, and
+should change with it.
+
+To run one engine locally, start the server on a Docker network, wait until it
+answers, then run the script in the CI image on the same network. The job's
+environment wins over `phpunit.xml`'s `<env>` block, so `DB_*` selects the
+database:
+
+```sh
+docker network create databases
+docker run -d --rm --name mysql --network databases \
+    -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=testing mysql:8.4
+until docker exec mysql mysqladmin ping -h localhost --silent; do sleep 2; done
+docker run --rm -v "$PWD":/app -w /app --network databases \
+    -e OTEL_SDK_DISABLED=true -e DB_HOST=mysql -e DB_PORT=3306 \
+    -e DB_DATABASE=testing -e DB_USERNAME=root -e DB_PASSWORD=secret \
+    ghcr.io/ipsocode/hypervel/ci-alpine:8.4-latest \
+    bin/run-database-tests.sh mysql
+docker stop mysql
+docker network rm databases
+```
+
+A server takes several seconds to accept connections, which is what the wait
+line is for. For MariaDB, start `mariadb:11` with `MARIADB_ROOT_PASSWORD` and
+`MARIADB_DATABASE` in place of the MySQL variables, wait with
+`docker exec mariadb healthcheck.sh --connect --innodb_initialized`, and pass
+`mariadb`. For PostgreSQL, start `pgvector/pgvector:0.8.7-pg17` with
+`POSTGRES_PASSWORD` and `POSTGRES_DB=testing`, wait with
+`docker exec postgres pg_isready -U postgres`, then pass `DB_PORT=5432`,
+`DB_USERNAME=postgres` and `pgsql`. Name each container after its engine and
+pass that name as `DB_HOST`.
+
+SQLite needs no server, but its file has to exist in the container that runs
+the tests, not on your machine:
+
+```sh
+docker run --rm -v "$PWD":/app -w /app \
+    -e OTEL_SDK_DISABLED=true -e DB_DATABASE=/tmp/testing.sqlite \
+    ghcr.io/ipsocode/hypervel/ci-alpine:8.4-latest \
+    sh -c 'touch /tmp/testing.sqlite && bin/run-database-tests.sh sqlite'
+```
+
+Each ParaTest worker uses its own copy of the database. Options after the
+connection name go to ParaTest, as in
+`bin/run-database-tests.sh pgsql --filter=AuditTest`.
 
 ## Coroutine safety
 
