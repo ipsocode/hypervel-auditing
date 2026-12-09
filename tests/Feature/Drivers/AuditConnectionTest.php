@@ -32,12 +32,14 @@ class AuditConnectionTest extends TestCase
 
     protected function tearDown(): void
     {
-        parent::tearDown();
-
-        // That migration built the audit tables on the other connection and left
-        // none on the default one. A database that outlives the test would be
-        // taken for migrated by the next test in the worker, which needs them.
-        RefreshDatabaseState::$migrated = false;
+        try {
+            parent::tearDown();
+        } finally {
+            // That migration built the audit tables on the other connection and left
+            // none on the default one. A database that outlives the test would be
+            // taken for migrated by the next test in the worker, which needs them.
+            RefreshDatabaseState::$migrated = false;
+        }
     }
 
     protected function defineEnvironment(Application $app): void

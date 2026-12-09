@@ -18,10 +18,12 @@ class MigrationsDisabledTest extends TestCase
 {
     protected function tearDown(): void
     {
-        parent::tearDown();
-
-        // Its migration leaves the audit tables out of a database that outlives the test.
-        RefreshDatabaseState::$migrated = false;
+        try {
+            parent::tearDown();
+        } finally {
+            // Its migration leaves the audit tables out of a database that outlives the test.
+            RefreshDatabaseState::$migrated = false;
+        }
     }
 
     protected function defineEnvironment(Application $app): void
