@@ -17,6 +17,7 @@ use Ipsocode\Auditing\Events\Auditing;
 use Ipsocode\Auditing\Exceptions\AuditingException;
 use Ipsocode\Auditing\Support\AuditBatch;
 use Ipsocode\Auditing\Support\AuditCauser;
+use Ipsocode\Auditing\Support\AuditPayload;
 
 class Auditor extends Manager implements Contracts\Auditor
 {
@@ -119,11 +120,7 @@ class Auditor extends Manager implements Contracts\Auditor
         // Resolved once; an AcceptsResolvedAudit driver is handed this same payload.
         $data = $model->toAudit();
 
-        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
-        $allowEmpty = Config::get('auditing.empty_values');
-        $explicitAllowEmpty = in_array($model->getAuditEvent(), Config::array('auditing.allowed_empty_values'));
-
-        if (! $allowEmpty && ! $explicitAllowEmpty && empty($data['new_values']) && empty($data['old_values'])) {
+        if (AuditPayload::isEmpty($model, $data)) {
             return null;
         }
 

@@ -83,13 +83,14 @@ class KeyTypesTest extends TestCase
         $this->mysqlDdl('2026_06_06_000001_create_audits_table.php');
     }
 
-    public function testAMissingKeyTypeFallsBackToBigint(): void
+    public function testAMissingKeyTypeFailsTheMigration(): void
     {
         Config::set('auditing.key_types', []);
 
-        $ddl = implode("\n", $this->mysqlDdl('2026_06_06_000001_create_audits_table.php'));
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('auditing.key_types.user must be one of bigint, uuid, ulid or string, [null] given.');
 
-        $this->assertStringContainsString('`auditable_id` bigint unsigned not null', $ddl);
+        $this->mysqlDdl('2026_06_06_000001_create_audits_table.php');
     }
 
     public function testAUuidKeyedModelChangedByAUuidKeyedUserIsAudited(): void

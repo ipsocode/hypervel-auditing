@@ -34,7 +34,7 @@ class UserResolverTest extends TestCase
         $this->assertNull($audit->user_type);
     }
 
-    public function testAGuardThatThrowsIsSkippedForTheNextOne(): void
+    public function testAGuardTheApplicationDoesNotDefineIsSkippedForTheNextOne(): void
     {
         $user = User::factory()->create();
 
@@ -50,7 +50,7 @@ class UserResolverTest extends TestCase
         $this->assertSame($user->getKey(), $audit->user_id);
     }
 
-    public function testNoUserIsRecordedWhenEveryConfiguredGuardThrows(): void
+    public function testNoUserIsRecordedWhenNoConfiguredGuardIsDefined(): void
     {
         $this->app->get('config')->set('auditing.user.guards', ['not-a-configured-guard']);
 
@@ -70,6 +70,38 @@ class UserResolverTest extends TestCase
         $this->expectException(CanceledException::class);
 
         UserResolver::resolve();
+    }
+
+    public function testADefinedGuardThatFailsPropagatesItsException(): void
+    {
+        $guard = $this->app->get('config')->get('auth.defaults.guard');
+        $failure = new RuntimeException('guard failed');
+
+        $this->app->get('config')->set('auditing.user.guards', [$guard]);
+
+        Auth::shouldReceive('guard')->once()->with($guard)->andThrow($failure);
+
+        try {
+            UserResolver::resolve();
+            $this->fail('The failure was swallowed.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame($failure, $exception);
+        }
+    }
+
+    public function testEachGuardIsResolvedOnce(): void
+    {
+        $guard = $this->app->get('config')->get('auth.defaults.guard');
+        $user = User::factory()->create();
+
+        $this->actingAs($user);
+        $this->app->get('config')->set('auditing.user.guards', [$guard]);
+
+        $instance = Auth::guard($guard);
+
+        Auth::shouldReceive('guard')->once()->with($guard)->andReturn($instance);
+
+        $this->assertSame($user->getKey(), UserResolver::resolve()->getAuthIdentifier());
     }
 
     public function testAWrappedCancellationWhileCheckingAGuardIsNotSkipped(): void

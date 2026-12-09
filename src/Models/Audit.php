@@ -13,6 +13,7 @@ use Hypervel\Database\Eloquent\Model;
 use Hypervel\Database\Eloquent\Relations\HasMany;
 use Ipsocode\Auditing\Audit as AuditTrait;
 use Ipsocode\Auditing\Contracts\Audit as AuditContract;
+use Ipsocode\Auditing\Contracts\Auditable as AuditableContract;
 
 /**
  * @property string $auditable_type
@@ -23,12 +24,12 @@ use Ipsocode\Auditing\Contracts\Audit as AuditContract;
  * @property null|string $user_agent
  * @property null|CarbonInterface $created_at
  * @property null|CarbonInterface $updated_at
- * @property string $tags
+ * @property null|string $tags
  * @property string $event
  * @property array<string,mixed> $new_values
  * @property array<string,mixed> $old_values
- * @property mixed $user
- * @property mixed $auditable
+ * @property null|Model $user
+ * @property null|(AuditableContract&Model) $auditable
  * @property-read Collection<int, AuditDetail> $details
  */
 // The columns hold milliseconds; the grammar default would write whole seconds.
@@ -38,10 +39,12 @@ class Audit extends Model implements AuditContract
 {
     use AuditTrait;
 
+    public const bool DEFAULT_AUDITING_GLOBALLY_DISABLED = false;
+
     /**
      * Worker-global like `Auditable::$auditingDisabled`; boot or tests only.
      */
-    public static bool $auditingGloballyDisabled = false;
+    public static bool $auditingGloballyDisabled = self::DEFAULT_AUDITING_GLOBALLY_DISABLED;
 
     /**
      * Events with no "old" side. An `audit_details` row always has both columns,

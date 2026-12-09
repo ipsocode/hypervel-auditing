@@ -103,8 +103,7 @@ class AuditableObserver
             return;
         }
 
-        // @phpstan-ignore hypervel.untypedConfigRead (any truthy value counts)
-        if (! Config::get('auditing.queue.enable')) {
+        if (! Config::boolean('auditing.queue.enable')) {
             Auditor::execute($model);
 
             return;
