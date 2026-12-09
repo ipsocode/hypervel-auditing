@@ -45,12 +45,16 @@ class AuditDetails implements AuditDriver, AcceptsResolvedAudit
             ));
         }
 
+        $instance = new $auditClass;
+
         // Both writes run on the Audit model's own connection (`auditing.connection`;
         // AuditDetail::getConnectionName() reads nothing else): a transaction on the
         // default connection would not roll back a half-written audit.
-        return (new $auditClass)->getConnection()->transaction(function () use ($auditClass, $data, $oldValues, $newValues) {
+        return $instance->getConnection()->transaction(function () use ($auditClass, $instance, $data, $oldValues, $newValues) {
             /** @var Audit $audit */
-            $audit = call_user_func([$auditClass, 'create'], $data);
+            $audit = Config::boolean('auditing.fast_writes')
+                ? $this->insertAudit($instance, $data)
+                : call_user_func([$auditClass, 'create'], $data);
 
             $fields = AuditPayload::fields($oldValues, $newValues);
 
@@ -73,6 +77,38 @@ class AuditDetails implements AuditDriver, AcceptsResolvedAudit
 
             return $audit;
         });
+    }
+
+    /**
+     * Insert the audit row through the query builder and return it on the given instance.
+     *
+     * The `auditing.fast_writes` path: it stores the payload as given, so the
+     * audit model's mutators, casts, mass-assignment rules and model events do
+     * not run. The row and the returned model are otherwise what create() gives.
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function insertAudit(Audit&Model $audit, array $data): Audit
+    {
+        if ($audit->usesTimestamps()) {
+            // A timestamp the payload already carries is kept, as create() keeps it.
+            $data += array_fill_keys(
+                array_filter([$audit->getCreatedAtColumn(), $audit->getUpdatedAtColumn()]),
+                $audit->freshTimestampString()
+            );
+        }
+
+        $keyName = AuditColumns::key($audit);
+
+        $data[$keyName] = $audit->getConnection()
+            ->table($audit->getTable())
+            ->insertGetId($data, $keyName);
+
+        $audit->setRawAttributes($data, true);
+        $audit->exists = true;
+        $audit->wasRecentlyCreated = true;
+
+        return $audit;
     }
 
     public function prune(Auditable $model): bool
