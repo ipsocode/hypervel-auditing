@@ -216,6 +216,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Fast Writes
+    |--------------------------------------------------------------------------
+    |
+    | By default the "audit_details" driver creates each `audits` row through
+    | the audit model, as Eloquent's create() does. Set this to true to insert
+    | the row through the query builder instead, which is faster. The payload
+    | is then stored as given: the audit model's mutators, casts,
+    | mass-assignment rules and model events (creating, created, saving,
+    | saved, and any observer on them) do not run for the write. The package's
+    | own Auditing and Audited events still fire.
+    |
+    */
+
+    'fast_writes' => (bool) env('AUDITING_FAST_WRITES', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connection
     |--------------------------------------------------------------------------
     |

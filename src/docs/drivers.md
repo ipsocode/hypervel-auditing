@@ -79,6 +79,35 @@ enforces the per-model threshold; see [Retention](retention.md). It implements
 `audit()` method builds the payload itself for callers that use the plain
 contract.
 
+### Fast writes
+
+By default the driver creates the `audits` row through the audit model, with
+`create()`, as `owen-it/laravel-auditing` does. When audit writes are a cost
+you want to cut, set `auditing.fast_writes` to `true`, or `AUDITING_FAST_WRITES=true`
+in your environment:
+
+```php
+'fast_writes' => (bool) env('AUDITING_FAST_WRITES', false),
+```
+
+The driver then inserts the row through the query builder and returns it on an
+instance of the audit model, which skips the work Eloquent does to fill and
+save a model. The row stored, the detail rows, the transaction and the audit
+handed to `Events\Audited` are the same. What no longer runs for the write is
+the audit model's own pipeline:
+
+- Its Eloquent events (`saving`, `creating`, `created`, `saved`) do not fire,
+  so an observer or listener on the audit model is not called. The package's
+  `Events\Auditing` and `Events\Audited` still fire; see [Events](events.md).
+- Its mutators and casts are not applied: every payload value is stored as it
+  is given.
+- Its mass-assignment rules are not consulted: every payload key is written,
+  so each needs a column.
+
+Timestamps are still stamped as the model would stamp them, and a timestamp
+the payload already carries is kept. Leave the option off if your
+[audit model](audit-model.md) relies on any of the three.
+
 ## Writing a driver
 
 A driver implements `Contracts\AuditDriver`:

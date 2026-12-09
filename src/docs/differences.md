@@ -37,6 +37,7 @@ assumption before you write a line of code:
 | `withoutAuditing()` | Static flag | Coroutine-scoped | [Disabling auditing](disabling-auditing.md) |
 | `retrieved` | Observed on every model, checked per row | Observed only on a class that audits it, decided when the class boots | [Recording](recording.md#retrieved) |
 | Table names | Fixed | `auditing.tables.*` | [Configuration](configuration.md) |
+| Audit writes | Always through the audit model's `create()` | The same by default; `auditing.fast_writes` inserts the row through the query builder | [Drivers](drivers.md#fast-writes) |
 | Sensitive attributes | `Base64Encoder`, `LeftRedactor`, `RightRedactor` | Also `EncryptedEncoder` and `HashRedactor` | [Attribute modifiers](attribute-modifiers.md) |
 
 ## Related

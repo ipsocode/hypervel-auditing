@@ -43,6 +43,7 @@ Several keys can also be set per model, on the model itself; the table in
 | `threshold` | `0` | The most audits kept per record; `0` keeps them all. See [Retention](retention.md) |
 | `delete_records_older_than_days` | `365` | The age `auditing:prune` deletes from when `--days` is not given |
 | `driver` | `'audit_details'` | A driver name or class; see [Drivers](drivers.md) |
+| `fast_writes` | `env('AUDITING_FAST_WRITES', false)` | Insert the `audits` row through the query builder, skipping the audit model's own write pipeline; see [Drivers](drivers.md#fast-writes) |
 | `key_types.auditable`, `key_types.user` | `'bigint'` | The column type of `auditable_id` and `user_id`: `bigint`, `uuid`, `ulid` or `string`. Set before the first `migrate`; an existing table is never altered |
 | `connection` | `null` | The connection both audit tables live on; null means the default connection |
 | `tables.audits` | `env('AUDITING_TABLE', 'audits')` | The metadata table |
@@ -109,6 +110,7 @@ model's connection unless you can accept that.
 | Variable | Key |
 |---|---|
 | `AUDITING_ENABLED` | `enabled` |
+| `AUDITING_FAST_WRITES` | `fast_writes` |
 | `AUDITING_TABLE` | `tables.audits` |
 | `AUDITING_DETAILS_TABLE` | `tables.audit_details` |
 | `AUDITING_RUN_MIGRATIONS` | `run_migrations` |
